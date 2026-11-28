@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dtvminecraaft.github.io/liquid-glass-wallpaper/sitemap.xml
