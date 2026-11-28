@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Генератор Жидкого Стекла</title>
+<title>Генератор обоев «Жидкое стекло»</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&display=swap" rel="stylesheet">
@@ -12,95 +12,128 @@
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.3 Onest,system-ui,sans-serif;overflow:hidden}
 [hidden]{display:none!important}
-canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:none}
 .glass{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.7);backdrop-filter:blur(18px) saturate(1.7);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 30px rgba(0,0,0,.28)}
-#bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:980px;padding:10px;border-radius:24px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center; z-index: 10;}
-.btn{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:8px 13px;cursor:pointer;transition: 0.2s;}
+#bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));margin:0 auto;max-width:960px;padding:10px;border-radius:24px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center}
+.btn{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:8px 13px;cursor:pointer}
 .btn:hover{background:rgba(255,255,255,.22)}
-.btn.primary { background: #5ab0ff; color: #000; border-color: #5ab0ff; font-weight: 600;}
-.btn.primary:hover { background: #7dc1ff; }
-select {font:inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:8px 13px;cursor:pointer;outline:none;max-width: 150px;}
-select option { background: #1a1c22; color: #fff; }
-.ctl{display:flex;align-items:center;gap:8px; background: rgba(0,0,0,0.2); padding: 4px 12px; border-radius: 14px; cursor: pointer;}
-.ctl input[type="range"]{width:75px;accent-color:#fff}
-.ctl input[type="checkbox"]{accent-color:#5ab0ff; width: 16px; height: 16px; cursor: pointer;}
-#toast{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:16px;opacity:0;transition:opacity .25s;pointer-events:none; z-index: 20;}
+.btn[aria-pressed=true]{background:rgba(255,255,255,.34)}
+.btn:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.seg{display:flex;gap:4px}
+.sw{display:flex;gap:6px;align-items:center}
+.sw button{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.45);padding:0;cursor:pointer}
+.sw button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
+.sw input{width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer}
+.note{font-size:12px;opacity:.75}
+canvas.hand{cursor:grab}
+canvas.hand.grabbing{cursor:grabbing}
+#zoom{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;padding:6px;border-radius:18px;display:flex;gap:4px;z-index:3}
+#zoom .btn{padding:6px 11px;min-width:38px}
+.hex{width:84px;font:inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:7px 8px}
+.hex[aria-invalid=true]{border-color:#ff7a7a}
+#pop{position:fixed;z-index:5;padding:14px;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.wrap{position:relative;width:180px;height:180px}
+#wheel{width:180px;height:180px;display:block;touch-action:none;cursor:crosshair}
+#dot{position:absolute;width:16px;height:16px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.45);transform:translate(-50%,-50%);pointer-events:none}
+.ctl{display:flex;align-items:center;gap:8px}
+.ctl input{width:92px;accent-color:#fff}
+#hint{position:fixed;top:42%;left:50%;transform:translate(-50%,-50%);max-width:78vw;padding:14px 20px;border-radius:20px;text-align:center;pointer-events:none;font-size:16px}
+#ring{position:fixed;left:0;top:0;border:1.5px solid rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(0,0,0,.25);border-radius:50%;pointer-events:none;transform:translate(-50%,-50%)}
+#toast{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);padding:10px 16px;border-radius:16px;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
-@media (max-width:768px){#bar{gap:8px; padding: 8px;} .btn, select { padding: 6px 10px; font-size: 13px; } .ctl input[type="range"]{width:60px;} select { max-width: 120px; } }
+@media (max-width:640px){.ctl input{width:78px}#bar{gap:8px}}
+.grp{display:contents}
+.btn.primary{background:#5ab0ff;color:#06121f;border-color:#5ab0ff;font-weight:700}
+.btn.primary:hover{background:#86c4ff}
+select{font:inherit;color:var(--ink);background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:8px 13px;cursor:pointer;max-width:200px}
+select option{background:#1a1c22;color:#fff}
+.ctl.chk{gap:6px;background:rgba(0,0,0,.2);padding:5px 12px;border-radius:14px;white-space:nowrap}
+.ctl.chk input{width:16px;height:16px;accent-color:#5ab0ff}
+#tog{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;z-index:3;padding:7px 12px;border-radius:16px}
+@media (max-width:640px){select{max-width:128px;padding:6px 10px;font-size:13px}}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Холст"></canvas>
-
+<canvas id="c" aria-label="Холст: проведите по фото, чтобы нарисовать жидким стеклом"></canvas>
+<div id="zoom" class="glass"><button class="btn" id="zOut" aria-label="Уменьшить">−</button><button class="btn" id="zFit" aria-label="Вписать в экран"><span id="zl">100%</span></button><button class="btn" id="zIn" aria-label="Увеличить">+</button></div>
+<div id="ring" hidden></div>
+<div id="hint" class="glass" hidden>Проведите по фото — стекло потечёт за кистью.<br>Фото загружается кнопкой «Фото» или перетаскиванием.<br>Колесо мыши — масштаб, пробел или два пальца — перемещение.</div>
 <div id="bar" class="glass">
-  <select id="shape" aria-label="Форма">
-    <option value="circle" selected>Круги</option>
-    <option value="triangle">Треугольники</option>
-    <option value="square">Квадраты</option>
-    <option value="pentagon">Пятиугольники</option>
-  </select>
-
-  <select id="colorMode" aria-label="Цвета стекла">
-    <option value="transparent" selected>Прозрачный</option>
-    <option value="multicolor">Разноцветный</option>
-  </select>
-
-  <select id="gradient" aria-label="Фон">
-    <option value="0" selected>Темно-синий (Оригинал)</option>
-    <option value="1">Глубокий океан</option>
-    <option value="2">Космический закат</option>
-    <option value="3">Ночное небо</option>
-    <option value="4">Фиолетовая дымка</option>
-    <option value="5">Лагуна</option>
-    <option value="6">Огонь</option>
-    <option value="7">Неон</option>
-    <option value="8">Сумерки</option>
-    <option value="9">Изумруд</option>
-    <option value="10">Персиковый закат</option>
-  </select>
-
-  <label class="ctl">Кол-во<input type="range" id="count" min="1" max="40" step="1" value="10"></label>
-  <label class="ctl">Масштаб<input type="range" id="size" min="0.5" max="3" step="0.1" value="1.2"></label>
-  
-  <label class="ctl">
-    <input type="checkbox" id="noOverlap"> Без наложений
-  </label>
-
-  <label class="ctl">Преломление<input type="range" id="refr" min="0.5" max="2.5" step=".05" value="1.6"></label>
-  <label class="ctl">Матовость<input type="range" id="frost" min="0" max="6" step=".25" value="1"></label>
-
-  <button class="btn primary" id="generate">Сгенерировать</button>
-  <button class="btn" id="save">Скачать</button>
+  <div class="seg"><button class="btn" id="mGen" aria-pressed="true">Генератор</button><button class="btn" id="mBrush" aria-pressed="false">Кисть</button></div>
+  <div id="gGen" class="grp">
+    <select id="shape" aria-label="Форма"><option value="circle" selected>Круги</option><option value="triangle">Треугольники</option><option value="square">Квадраты</option><option value="pentagon">Пятиугольники</option><option value="hexagon">Шестиугольники</option><option value="mix">Смесь форм</option></select>
+    <select id="colorMode" aria-label="Цвет стекла"><option value="transparent" selected>Прозрачный</option><option value="multicolor">Разноцветный</option></select>
+    <select id="gradient" aria-label="Фон"></select>
+    <select id="format" aria-label="Формат"><option value="p1" selected>Телефон 1170×2532</option><option value="p2">Телефон 1080×1920</option><option value="d1">Рабочий стол 1920×1080</option><option value="d2">4K 3840×2160</option><option value="sq">Квадрат 2048×2048</option><option value="screen">Размер экрана</option></select>
+    <label class="ctl">Кол-во<input type="range" id="count" min="1" max="40" value="10"></label>
+    <label class="ctl">Размер<input type="range" id="gScale" min=".4" max="3" step=".1" value=".9"></label>
+    <label class="ctl chk"><input type="checkbox" id="noOverlap">Без наложений</label>
+    <label class="ctl chk"><input type="checkbox" id="blobs" checked>Пятна фона</label>
+    <button class="btn primary" id="generate">Сгенерировать</button>
+  </div>
+  <div id="gBrush" class="grp" hidden>
+    <div class="seg">
+    <button class="btn" id="bBrush" aria-pressed="true">Кисть</button>
+    <button class="btn" id="bErase" aria-pressed="false">Ластик</button>
+    <button class="btn" id="bHand" aria-pressed="false">Рука</button>
+  </div>
+    <label class="ctl">Размер<input type="range" id="size" min="12" max="160" value="56"></label>
+    <div class="sw" role="group" aria-label="Цвет кисти">
+    <button data-c="#ffffff" style="background:linear-gradient(135deg,#fff 48%,#9aa3ad 52%)" aria-pressed="true" aria-label="Прозрачное стекло"></button>
+    <button data-c="#ff5d8f" style="background:#ff5d8f" aria-pressed="false" aria-label="Розовый"></button>
+    <button data-c="#ffb347" style="background:#ffb347" aria-pressed="false" aria-label="Оранжевый"></button>
+    <button data-c="#5be3b0" style="background:#5be3b0" aria-pressed="false" aria-label="Мятный"></button>
+    <button data-c="#5ab0ff" style="background:#5ab0ff" aria-pressed="false" aria-label="Голубой"></button>
+    <button data-c="#b58cff" style="background:#b58cff" aria-pressed="false" aria-label="Фиолетовый"></button>
+    <button id="colorBtn" style="background:conic-gradient(#f55,#ff5,#5f5,#5ff,#55f,#f5f,#f55)" aria-label="Колесо цвета" aria-expanded="false"></button>
+    <input type="color" id="color" value="#ffffff" hidden>
+  </div>
+    <input class="hex" id="hex" type="text" value="#ffffff" maxlength="7" spellcheck="false" autocomplete="off" aria-label="HEX-код цвета">
+    <label class="ctl">Оттенок<input type="range" id="tint" min="0" max="1" step=".05" value="0"></label>
+    <span class="note">Настройки кисти действуют на новые штрихи</span>
+  </div>
+  <label class="ctl">Преломление<input type="range" id="refr" min="0" max="2" step=".05" value="1.4"></label>
+  <label class="ctl">Матовость<input type="range" id="frost" min="0" max="8" step=".25" value="1.5"></label>
+  <button class="btn" id="open">Фото</button>
+  <button class="btn" id="undo">Отменить</button>
+  <button class="btn" id="clear">Очистить</button>
+  <button class="btn" id="save">Копировать</button>
+  <button class="btn primary" id="dl">Скачать PNG</button>
 </div>
-
+<button id="tog" class="btn glass">Скрыть панель</button>
+<div id="pop" class="glass" hidden>
+  <div class="wrap"><canvas id="wheel" width="180" height="180" aria-label="Колесо цвета"></canvas><div id="dot"></div></div>
+  <label class="ctl">Яркость<input type="range" id="val" min="0" max="1" step=".01" value="1" style="width:120px"></label>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
 <div id="toast" class="glass" role="status"></div>
-
 <script>
 const $=id=>document.getElementById(id);
 const cv=$('c'),gl=cv.getContext('webgl',{preserveDrawingBuffer:true});
 if(!gl){document.body.innerHTML='<p style="padding:24px">WebGL недоступен в этом браузере.</p>';throw 0}
 
-// --- ИСПРАВЛЕННЫЙ ШЕЙДЕР (ВОЗВРАЩЕН MAX В РАСЧЕТ БЛИКОВ) ---
 const VS='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
 const FS=`precision highp float;
-uniform sampler2D uPhoto,uMask,uSA,uSB;uniform vec2 uRes,uMpx;uniform float uDpr;
+uniform sampler2D uPhoto,uMask,uSA,uSB;uniform vec2 uRes,uMpx,uWorld,uT;uniform float uDpr,uK,uStep;
 float H(vec2 u){return texture2D(uMask,u).r;}
 vec3 P(vec2 u){return texture2D(uPhoto,u).rgb;}
 void main(){
-  vec2 uv=vec2(gl_FragCoord.x/uRes.x,1.-gl_FragCoord.y/uRes.y);
-  vec2 d=uMpx*2.;
+  vec2 scr=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uDpr;
+  vec2 uv=(scr-uT)/uK/uWorld;
+  if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){gl_FragColor=vec4(.07,.075,.09,1.);return;}
+  vec2 d=uMpx*uStep;
   float h0=H(uv);
   vec2 g=vec2(H(uv+vec2(d.x,0.))-H(uv-vec2(d.x,0.)),H(uv+vec2(0.,d.y))-H(uv-vec2(0.,d.y)));
   vec3 base=P(uv);
-  vec2 sp=vec2(-7.,-12.)*uDpr/uRes;
+  vec2 sp=vec2(-7.,-12.)/uWorld;
   float sh=(H(uv+sp)+H(uv+sp*1.8)+H(uv+sp*.5))/3.;
   float a=smoothstep(0.,.04,h0);
   vec3 bg=base*(1.-.3*sh*(1.-a));
   if(a<=0.){gl_FragColor=vec4(bg,1.);return;}
   vec3 tc=texture2D(uSA,uv).rgb,sb=texture2D(uSB,uv).rgb;
   float refr=sb.r*2.,frost=sb.g*8.,tint=sb.b;
-  vec2 off=g*refr*50.*uDpr/uRes;
-  vec2 fr=vec2(frost*uDpr)/uRes;
+  vec2 off=g*refr*50./uWorld;
+  vec2 fr=vec2(frost)/uWorld;
   vec3 acc=vec3(0.);
   for(int i=0;i<8;i++){float t=float(i)*.7854;acc+=P(uv-off+vec2(cos(t),sin(t))*fr);}
   acc/=8.;
@@ -108,7 +141,7 @@ void main(){
   acc.b=mix(acc.b,P(uv-off*1.15).b,.5);
   vec3 n=normalize(vec3(-g*3.,1.));
   float s1=pow(max(dot(n,normalize(vec3(-.6,-.7,.55))),0.),30.)*.95;
-  float s2=pow(max(dot(n,normalize(vec3(.6,.7,.55))),0.),30.)*.5; // ТУТ БЫЛ БАГ, ТЕПЕРЬ ИСПРАВЛЕНО
+  float s2=pow(max(dot(n,normalize(vec3(.6,.7,.55))),0.),30.)*.5;
   float rim=pow(1.-n.z,1.5);
   vec3 col=acc*1.05+.02;
   col=mix(col,col*tc*1.5+tc*.1,tint);
@@ -125,269 +158,142 @@ function mkTex(unit){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+uni
 const tP=mkTex(0),tM=mkTex(1),tSA=mkTex(2),tSB=mkTex(3);gl.uniform1i(U('uPhoto'),0);gl.uniform1i(U('uMask'),1);gl.uniform1i(U('uSA'),2);gl.uniform1i(U('uSB'),3);
 function upload(unit,tex,src){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,src)}
 
-// --- ГРАДИЕНТЫ ---
-const GRADIENTS = [
-  ['#08091a', '#11134f', '#1a1c6b', '#0c0d38'], // 0: Оригинал
-  ['#0f2027', '#203a43', '#2c5364'], // 1: Глубокий океан
-  ['#1a2a6c', '#b21f1f', '#fdbb2d'], // 2: Космический закат
-  ['#141e30', '#243b55'], // 3: Ночное небо
-  ['#42275a', '#734b6d'], // 4: Фиолетовая дымка
-  ['#00b4db', '#0083b0'], // 5: Лагуна
-  ['#fc4a1a', '#f7b733'], // 6: Огонь
-  ['#7f00ff', '#e100ff'], // 7: Неон
-  ['#2b5876', '#4e4376'], // 8: Сумерки
-  ['#11998e', '#38ef7d'], // 9: Изумруд
-  ['#ff7e5f', '#feb47b']  // 10: Персиковый закат
-];
-
-function makeGradient(){
-  const c=document.createElement('canvas');c.width=1600;c.height=2400;const x=c.getContext('2d');
-  const gIdx = parseInt($('gradient').value) || 0;
-  const pal = GRADIENTS[gIdx];
-  let g = x.createLinearGradient(0, 0, 1600, 2400);
-  pal.forEach((color, i) => g.addColorStop(i / (pal.length - 1), color));
-  x.fillStyle = g;
-  x.fillRect(0, 0, 1600, 2400);
+function makeDefault(){
+  const c=document.createElement('canvas');c.width=1600;c.height=1000;const x=c.getContext('2d');
+  let g=x.createLinearGradient(0,0,0,1000);
+  [[0,'#1d2b53'],[.45,'#b5456b'],[.7,'#ff9b6a'],[1,'#ffd9a0']].forEach(([t,s])=>g.addColorStop(t,s));
+  x.fillStyle=g;x.fillRect(0,0,1600,1000);
+  g=x.createRadialGradient(1050,560,10,1050,560,240);
+  [[0,'#fff6d8'],[.35,'#ffd38a'],[1,'rgba(255,170,100,0)']].forEach(([t,s])=>g.addColorStop(t,s));
+  x.fillStyle=g;x.fillRect(700,200,700,700);
+  x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=2;
+  for(let i=0;i<1600;i+=40){x.beginPath();x.moveTo(i,0);x.lineTo(i,1000);x.stroke()}
+  [['#4a2b5e',0,640,90],['#2d1f4f',.9,740,70],['#161230',2.1,850,60]].forEach(([col,ph,y,amp])=>{
+    x.fillStyle=col;x.beginPath();x.moveTo(0,1000);
+    for(let i=0;i<=1600;i+=20)x.lineTo(i,y-amp*(Math.sin(i/230+ph)+.5*Math.sin(i/90+ph*2)));
+    x.lineTo(1600,1000);x.fill()});
+  x.fillStyle='rgba(255,255,255,.93)';x.font='700 230px Onest,system-ui,sans-serif';x.textAlign='center';x.fillText('Рисуй',800,520);
   return c;
 }
 
-let W,H,DPR,img=makeGradient(),dirty=true;
+let W,H,DPR,W0=1,H0=1,MS=1,fitK=1,img=makeDefault(),isDefault=true,strokes=[],cur=null,erase=false,tool='brush',dirty=true,vdirty=false,userView=false,RB=0;
+const V={k:1,x:0,y:0};
 const photoC=document.createElement('canvas'),maskC=document.createElement('canvas'),saC=document.createElement('canvas'),sbC=document.createElement('canvas'),px=photoC.getContext('2d'),mx=maskC.getContext('2d'),sax=saC.getContext('2d'),sbx=sbC.getContext('2d');
+const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
 
 function drawPhoto(){
-  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,s=Math.max(W/iw,H/ih);
-  px.drawImage(img,(W-iw*s)/2,(H-ih*s)/2,iw*s,ih*s);upload(0,tP,photoC);dirty=true;
+  const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height,ps=Math.min(1,4096/Math.max(iw,ih));
+  photoC.width=Math.round(iw*ps);photoC.height=Math.round(ih*ps);
+  px.drawImage(img,0,0,photoC.width,photoC.height);upload(0,tP,photoC);
+  const s=Math.min(innerWidth/iw,innerHeight/ih);W0=Math.round(iw*s);H0=Math.round(ih*s);MS=Math.min(1.5,Math.max(1,DPR*.75));
+  maskC.width=Math.round(W0*MS);maskC.height=Math.round(H0*MS);
+  saC.width=sbC.width=Math.max(2,maskC.width>>1);saC.height=sbC.height=Math.max(2,maskC.height>>1);
+  replay();fitView();
 }
-
-// --- БЕЗОПАСНАЯ ФУНКЦИЯ STAMP ---
 function stamp(x,y,r,s){
-  const safeR = Math.max(0.1, r); // Защита от нулевого радиуса
-  const e=s.e,g=mx.createRadialGradient(x,y,0,x,y,safeR);
+  const e=s.e,g=mx.createRadialGradient(x,y,0,x,y,r);
   [[0,1],[.5,.87],[.8,.6],[.93,.34],[1,0]].forEach(([t,a])=>g.addColorStop(t,e?`rgba(0,0,0,${a*.6})`:`rgb(${a*255|0},${a*255|0},${a*255|0})`));
   mx.fillStyle=g;mx.globalCompositeOperation=e?'source-over':'lighten';
-  mx.beginPath();mx.arc(x,y,safeR,0,7);mx.fill();
+  mx.beginPath();mx.arc(x,y,r,0,7);mx.fill();
   if(e)return;
   for(const [c,v] of [[sax,s.ca],[sbx,s.cb]]){
-    const k=c.createRadialGradient(x,y,0,x,y,safeR);
+    const q=saC.width/maskC.width,k=c.createRadialGradient(x*q,y*q,0,x*q,y*q,r*q);
     k.addColorStop(0,`rgba(${v},1)`);k.addColorStop(.6,`rgba(${v},1)`);k.addColorStop(1,`rgba(${v},0)`);
-    c.fillStyle=k;c.beginPath();c.arc(x,y,safeR,0,7);c.fill();
+    c.fillStyle=k;c.beginPath();c.arc(x*q,y*q,r*q,0,7);c.fill();
   }
 }
-
+function drawPts(s,from){
+  const mw=maskC.width,mh=maskC.height,r=s.r*mw/W0,step=Math.max(1,r*.15);
+  for(let i=from;i<s.p.length;i++){
+    const b=s.p[i],bx=b[0]*mw,by=b[1]*mh;
+    if(i===0){stamp(bx,by,r,s);continue}
+    const a=s.p[i-1],ax=a[0]*mw,ay=a[1]*mh,n=Math.ceil(Math.hypot(bx-ax,by-ay)/step);
+    for(let k=1;k<=n;k++)stamp(ax+(bx-ax)*k/n,ay+(by-ay)*k/n,r,s);
+  }
+}
 function replay(){
   mx.globalCompositeOperation='source-over';mx.fillStyle='#000';mx.fillRect(0,0,maskC.width,maskC.height);
   sax.fillStyle='#fff';sax.fillRect(0,0,saC.width,saC.height);
   sbx.fillStyle='rgb(128,128,0)';sbx.fillRect(0,0,sbC.width,sbC.height);
-  dirty=true;
+  strokes.forEach(s=>drawPts(s,0));dirty=true;
 }
-
 function resize(){
   DPR=Math.min(devicePixelRatio||1,2);W=Math.round(innerWidth*DPR);H=Math.round(innerHeight*DPR);
-  cv.width=photoC.width=W;cv.height=photoC.height=H;
-  maskC.width=Math.max(2,W>>1);maskC.height=Math.max(2,H>>1);
-  saC.width=sbC.width=maskC.width;saC.height=sbC.height=maskC.height;
-  gl.viewport(0,0,W,H);drawPhoto();replay();
+  cv.width=W;cv.height=H;
+  
+  
+  gl.viewport(0,0,W,H);userView?(clampView(),vdirty=true):fitView();
 }
-addEventListener('resize',()=>{resize();renderArt();});
-resize();
+addEventListener('resize',resize);resize();drawPhoto();
+document.fonts&&document.fonts.ready.then(()=>{if(isDefault){img=makeDefault();drawPhoto()}});
 
+function setU(rw,rh,dpr,k,tx,ty){
+  gl.uniform2f(U('uRes'),rw,rh);gl.uniform2f(U('uMpx'),1/maskC.width,1/maskC.height);gl.uniform2f(U('uWorld'),W0,H0);
+  gl.uniform2f(U('uT'),tx,ty);gl.uniform1f(U('uDpr'),dpr);gl.uniform1f(U('uK'),k);gl.uniform1f(U('uStep'),4*MS);
+}
 function frame(){
-  if(dirty){dirty=false;upload(1,tM,maskC);upload(2,tSA,saC);upload(3,tSB,sbC);
-    gl.uniform2f(U('uRes'),W,H);gl.uniform2f(U('uMpx'),1/maskC.width,1/maskC.height);
-    gl.uniform1f(U('uDpr'),DPR);
+  if(dirty||vdirty){if(dirty){upload(1,tM,maskC);upload(2,tSA,saC);upload(3,tSB,sbC)}dirty=vdirty=false;
+    setU(W,H,DPR,V.k,V.x,V.y);
+    
     gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
   requestAnimationFrame(frame);
 }
 frame();
 
-// --- ЛОГИКА ГЕНЕРАЦИИ ---
-let currentLayout = []; 
-
-function getRandomColor() {
-  const hue = Math.random() * 360;
-  const sat = 70 + Math.random() * 30;
-  const light = 50 + Math.random() * 20;
-  const a = sat / 100 * Math.min(light / 100, 1 - light / 100);
-  const f = n => {
-    const k = (n + hue / 30) % 12;
-    const color = light / 100 - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
-    return Math.round(255 * color);
-  };
-  return [f(0), f(8), f(4)];
+const ring=$('ring');
+function moveRing(e){
+  if(e.pointerType==='touch'||tool==='hand'||spaceDown){ring.hidden=true;return}
+  const s=+$('size').value;ring.hidden=false;ring.style.width=ring.style.height=s+'px';ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px';
+  ring.style.background=`rgba(${rgb($('color').value)},${$('tint').value*.45})`;
 }
-
-function drawShape(cx, cy, radius, type, colorMode) {
-  let ca = '255,255,255';
-  let tint = 0;
-  
-  if (colorMode === 'multicolor') {
-    ca = getRandomColor().join(',');
-    tint = 1.0;
-  } else {
-    if (Math.random() > 0.7) {
-       const tintCol = getRandomColor();
-       ca = tintCol.join(',');
-       tint = 0.2;
-    }
+function add(e){
+  const [wx,wy]=toWorld(e.clientX,e.clientY),p=[wx/W0,wy/H0],l=cur.p[cur.p.length-1];
+  if(l&&Math.hypot((p[0]-l[0])*W0,(p[1]-l[1])*H0)*V.k<1.5)return;
+  cur.p.push(p);drawPts(cur,cur.p.length-1);dirty=true;
+}
+let pan=null,gest=null,spaceDown=false;const ptrs=new Map();
+function toWorld(cx,cy){return [(cx-V.x)/V.k,(cy-V.y)/V.k]}
+function updZoom(){$('zl').textContent=Math.round(V.k/fitK*100)+'%'}
+function fitView(){fitK=Math.min(innerWidth/W0,(innerHeight-RB)/H0);V.k=fitK;V.x=(innerWidth-W0*fitK)/2;V.y=(innerHeight-RB-H0*fitK)/2;userView=false;vdirty=true;updZoom()}
+function clampView(){V.x=Math.min(innerWidth-60,Math.max(60-W0*V.k,V.x));V.y=Math.min(innerHeight-60,Math.max(60-H0*V.k,V.y))}
+function zoomAt(cx,cy,nk){
+  nk=Math.min(fitK*12,Math.max(fitK*.4,nk));
+  const wx=(cx-V.x)/V.k,wy=(cy-V.y)/V.k;V.k=nk;V.x=cx-wx*nk;V.y=cy-wy*nk;
+  clampView();userView=true;vdirty=true;updZoom();
+}
+$('zIn').onclick=()=>zoomAt(innerWidth/2,innerHeight/2,V.k*1.25);
+$('zOut').onclick=()=>zoomAt(innerWidth/2,innerHeight/2,V.k/1.25);
+$('zFit').onclick=fitView;
+cv.addEventListener('wheel',e=>{
+  e.preventDefault();
+  if(e.ctrlKey)zoomAt(e.clientX,e.clientY,V.k*Math.exp(-e.deltaY*.01));
+  else if(e.deltaX||e.shiftKey){V.x-=e.deltaX||e.deltaY;V.y-=e.deltaX?e.deltaY:0;clampView();userView=true;vdirty=true}
+  else zoomAt(e.clientX,e.clientY,V.k*Math.exp(-e.deltaY*(e.deltaMode===1?.05:.0015)));
+},{passive:false});
+addEventListener('keydown',e=>{
+  if(e.code==='Space'&&!/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)){e.preventDefault();if(!spaceDown){spaceDown=true;cv.classList.add('hand');ring.hidden=true}}
+});
+addEventListener('keyup',e=>{if(e.code==='Space'){spaceDown=false;cv.classList.toggle('hand',tool==='hand')}});
+cv.addEventListener('pointerdown',e=>{
+  if(e.button===2)return;
+  cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size===2){
+    if(cur){if(cur.p.length<4){strokes.splice(strokes.indexOf(cur),1);replay()}cur=null}
+    pan=null;const [a,b]=[...ptrs.values()];
+    gest={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,k:V.k,wx:((a[0]+b[0])/2-V.x)/V.k,wy:((a[1]+b[1])/2-V.y)/V.k};return;
   }
-  
-  const refr = +$('refr').value / 2;
-  const frost = +$('frost').value / 8;
-  const cb = [refr, frost, tint].map(v => Math.round(Math.min(v,1) * 255)).join(',');
-  
-  const s = { e: false, ca: ca, cb: cb };
-  const mw = maskC.width, mh = maskC.height;
-  
-  const bx = cx * mw;
-  const by = cy * mh;
-  const br = radius * mw;
-
-  if (type === 'circle') {
-    stamp(bx, by, br, s);
-  } else {
-    const sides = type === 'triangle' ? 3 : type === 'square' ? 4 : 5;
-    const rot = (cx * 100) % (Math.PI * 2); 
-    const points = [];
-    
-    for (let i = 0; i <= sides; i++) {
-      const a = rot + (i * Math.PI * 2 / sides);
-      points.push([bx + Math.cos(a) * br, by + Math.sin(a) * br]);
-    }
-    
-    for (let i = 0; i < points.length - 1; i++) {
-      const p1 = points[i];
-      const p2 = points[i+1];
-      const dist = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
-      const steps = Math.min(50, Math.ceil(dist / (br * 0.15))); // Ограничение шагов
-      
-      for (let j = 0; j <= steps; j++) {
-        const t = j / steps;
-        stamp(p1[0] + (p2[0] - p1[0]) * t, p1[1] + (p2[1] - p1[1]) * t, br, s);
-      }
-    }
-  }
-}
-
-function generateLayout() {
-  currentLayout = [];
-  const shapeType = $('shape').value;
-  const colorMode = $('colorMode').value;
-  const noOverlap = $('noOverlap').checked;
-  const numShapes = parseInt($('count').value);
-  
-  const sizeMultiplier = parseFloat($('size').value);
-  const baseSize = Math.min(innerWidth, innerHeight);
-  const countFactor = Math.max(0.3, 1 - (numShapes / 50));
-
-  for (let i = 0; i < numShapes; i++) {
-    let cx, cy, radiusFactor;
-    let attempts = 0;
-    let isValid = false;
-
-    while (!isValid && attempts < 150) {
-      cx = -0.2 + Math.random() * 1.4;
-      cy = -0.2 + Math.random() * 1.4;
-      
-      radiusFactor = (0.1 + Math.random() * 0.25) * countFactor;
-      if (noOverlap) radiusFactor = (0.05 + Math.random() * 0.15) * countFactor;
-      else if (Math.random() > 0.6) radiusFactor *= 2.0; 
-
-      const radiusPx = baseSize * radiusFactor * sizeMultiplier;
-      
-      if (noOverlap) {
-        isValid = true;
-        for (let j = 0; j < currentLayout.length; j++) {
-          const other = currentLayout[j];
-          const dx = (cx - other.cx) * innerWidth;
-          const dy = (cy - other.cy) * innerHeight;
-          const dist = Math.hypot(dx, dy);
-          const otherRadiusPx = baseSize * other.baseRadiusFactor * sizeMultiplier;
-          
-          if (dist < (radiusPx + otherRadiusPx) * 1.05) {
-            isValid = false;
-            break;
-          }
-        }
-      } else {
-        isValid = true;
-      }
-      attempts++;
-    }
-
-    if (!isValid && noOverlap) {
-      radiusFactor = Math.max(0.01, radiusFactor * 0.3);
-    }
-
-    currentLayout.push({
-       cx, cy, 
-       baseRadiusFactor: radiusFactor, 
-       type: shapeType, 
-       colorMode: colorMode,
-       colorSeed: Math.random() 
-    });
-  }
-}
-
-function renderArt() {
-  replay();
-  
-  const sizeMultiplier = parseFloat($('size').value);
-  const baseSize = Math.min(innerWidth, innerHeight);
-  
-  currentLayout.forEach(shape => {
-    const radiusPx = baseSize * shape.baseRadiusFactor * sizeMultiplier;
-    const radius = radiusPx / innerWidth; 
-    
-    const origRandom = Math.random;
-    Math.random = () => shape.colorSeed;
-    drawShape(shape.cx, shape.cy, radius, shape.type, shape.colorMode);
-    Math.random = origRandom; 
-  });
-  
-  dirty = true;
-}
-
-function updateBackground() {
-  img = makeGradient();
-  drawPhoto();
-  renderArt();
-}
-
-function generateArt() {
-  generateLayout();
-  renderArt();
-}
-
-// UI
-$('generate').addEventListener('click', generateArt);
-$('shape').addEventListener('change', generateArt);
-$('colorMode').addEventListener('change', generateArt);
-$('noOverlap').addEventListener('change', generateArt); 
-$('gradient').addEventListener('change', updateBackground); 
-
-$('count').addEventListener('input', generateArt); 
-$('size').addEventListener('input', renderArt); 
-$('refr').addEventListener('input', renderArt);
-$('frost').addEventListener('input', renderArt);
-
-const toastEl=$('toast');let tt;
-function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),2600)}
-
-$('save').onclick=()=>{
-  dirty=true;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>cv.toBlob(async b=>{
-    try{
-      const a=document.createElement('a');
-      a.href=URL.createObjectURL(b);
-      a.download='liquid-glass-wallpaper.png';
-      a.click();
-      toast('Обои скачиваются...');
-    }catch(_){ toast('Ошибка при скачивании'); }
-  })));
-};
-
-// Первый запуск
-setTimeout(generateArt, 100);
-</script>
-</body>
-</html>
+  if(ptrs.size>2)return;
+  if(tool==='hand'||spaceDown||e.button===1){pan={x:e.clientX,y:e.clientY,vx:V.x,vy:V.y};cv.classList.add('grabbing');return}
+  cur=newStroke();strokes.push(cur);add(e);$('hint').hidden=true;moveRing(e);
+});
+cv.addEventListener('pointermove',e=>{
+  moveRing(e);
+  if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(gest&&ptrs.size>=2){
+    const [a,b]=[...ptrs.values()],cx=(a[0]+b[0])/2,cy=(a[1]+b[1])/2;
+    const k=Math.min(fitK*12,Math.max(fitK*.4,gest.k*Math.hypot(a[0]-b[0],a[1]-b[1])/gest.d));
+    V.k=k;V.x=cx-gest.wx*k;V.y=cy-gest.wy*k;clampView();userView=true;vdirty=true;updZoom();
+  }else if(pan){V.x=pan.vx+e.clientX-pan.x;V.y=pan.vy+e.clientY-pan.y;clampView();userView=true;vdirty=true}
+  else if(cur)add(e);
+});
+['pointerup','pointercancel'].forEach(t=>cv.
